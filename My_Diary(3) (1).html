@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffeaf3">
+<title>My Diary 🌷</title>
+<style>
+:root{--pink:#f7bfd5;--pink2:#fff0f6;--blue:#dceeff;--ink:#76566b;--line:#ead7e2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,"Trebuchet MS",sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 12% 15%,#fff 0 3px,transparent 4px),linear-gradient(135deg,#fff4f8,#eef7ff);padding:18px 12px 28px}
+header{text-align:center;margin:5px auto 18px}
+h1{font-size:29px;margin:4px 0;color:#c4779c;letter-spacing:1px}
+header p{margin:5px 0;font-size:13px}
+.book-wrap{max-width:760px;margin:auto;perspective:1400px}
+.book{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:510px;filter:drop-shadow(0 12px 15px #bd91a544)}
+.page{background:#fffdfd;padding:22px 20px 18px;position:relative;overflow:hidden;border:1px solid #efdce5}
+.page.left{border-radius:16px 3px 3px 16px;background:linear-gradient(90deg,#fff,#fff9fc)}
+.page.right{border-radius:3px 16px 16px 3px;background:linear-gradient(90deg,#fffafd,#fff)}
+.page.left:after{content:"";position:absolute;right:0;top:0;bottom:0;width:13px;background:linear-gradient(90deg,transparent,#f3dce7aa)}
+.page.right:before{content:"";position:absolute;left:0;top:0;bottom:0;width:13px;background:linear-gradient(90deg,#f3dce7aa,transparent)}
+.page-title{font-size:18px;color:#c4779c;margin:2px 0 14px}
+.date{font-size:12px;color:#ad8a9d;margin-bottom:12px}
+textarea{width:100%;height:345px;resize:none;border:0;outline:0;background:repeating-linear-gradient(to bottom,transparent 0 30px,#e9dce5 31px 32px);line-height:32px;font:15px/32px Georgia,serif;color:#72596a;padding:0 5px}
+textarea::placeholder{color:#c5aebc}
+.sticker{font-size:25px;position:absolute;right:22px;bottom:14px}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:18px auto 10px}
+button{border:0;border-radius:22px;background:#e9c1d4;color:#744e64;padding:11px 19px;font-weight:bold;font-size:14px;box-shadow:0 3px 0 #d7a9c0;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #d7a9c0}
+button.secondary{background:#dcecff;box-shadow:0 3px 0 #bdd8f1}
+#counter{font-size:13px;min-width:78px;text-align:center}
+.tools{max-width:760px;margin:16px auto 0;background:#ffffffb8;border:1px solid #f0dce7;border-radius:18px;padding:14px}
+.tools label{display:block;font-size:13px;margin-bottom:8px}
+.tools input{max-width:100%;border:1px solid #e7cbd9;border-radius:12px;padding:9px;color:var(--ink);background:white}
+.note{font-size:12px;text-align:center;color:#a48397;margin:12px}
+@media(max-width:560px){body{padding:12px 8px}.book{min-height:460px}.page{padding:17px 13px 14px}.page-title{font-size:16px}textarea{height:315px;font-size:14px}.sticker{right:13px}.controls{gap:8px}button{padding:10px 14px}}
+</style>
+</head>
+<body>
+<header><h1>My Diary 🌷</h1><p>Har bir sahifada o‘zingga tegishli bir hikoya bor ♡</p></header>
+<main class="book-wrap">
+ <section class="book" aria-label="Kundalik kitob">
+  <article class="page left">
+   <div class="page-title">♡ My little memories</div>
+   <div class="date" id="leftDate"></div>
+   <textarea id="leftText" placeholder="Bu sahifaga xotiralaringni yoz..."></textarea>
+   <span class="sticker">🌸</span>
+  </article>
+  <article class="page right">
+   <div class="page-title" id="rightTitle">♡ Dear diary</div>
+   <div class="date" id="rightDate"></div>
+   <textarea id="rightText" placeholder="Bugungi kuning qanday o‘tdi?"></textarea>
+   <span class="sticker">🎀</span>
+  </article>
+ </section>
+ <div class="controls">
+  <button class="secondary" id="prev">← Oldingi</button>
+  <span id="counter">1–2 / 2</span>
+  <button id="next">Keyingi →</button>
+ </div>
+</main>
+<section class="tools">
+ <label for="day">📅 Sana</label>
+ <input id="day" type="date">
+ <p class="note">Yozganlaring ushbu qurilmada avtomatik saqlanadi. 🌷</p>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+let spread=0;
+let pages=JSON.parse(localStorage.getItem('myDiaryPages')||'{}');
+let selectedDate=new Date().toISOString().slice(0,10);
+$('day').value=selectedDate;
+function key(){return selectedDate+'-'+spread}
+function load(){
+ const saved=pages[key()]||['',''];
+ $('leftText').value=saved[0]; $('rightText').value=saved[1];
+ const d=new Date(selectedDate+'T12:00:00').toLocaleDateString('uz-UZ',{day:'numeric',month:'long',year:'numeric'});
+ $('leftDate').textContent=d; $('rightDate').textContent=d;
+ $('rightTitle').textContent='♡ '+(spread===0?'Dear diary':'My memories');
+ $('counter').textContent=(spread*2+1)+'–'+(spread*2+2)+' / '+Math.max(2,Object.keys(pages).length*2);
+ $('prev').disabled=spread===0;
+}
+function save(){
+ pages[key()]=[$('leftText').value,$('rightText').value];
+ localStorage.setItem('myDiaryPages',JSON.stringify(pages));
+}
+$('leftText').addEventListener('input',save); $('rightText').addEventListener('input',save);
+$('prev').onclick=()=>{if(spread>0){save();spread--;load()}};
+$('next').onclick=()=>{save();spread++;load()};
+$('day').onchange=()=>{save();selectedDate=$('day').value||new Date().toISOString().slice(0,10);spread=0;load()};
+load();
+</script>
+</body>
+</html>
