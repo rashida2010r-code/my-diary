@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Diary</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#edf5fc;color:#244d78;
+ font-family:Georgia,serif;
+}
+button{font-family:inherit;cursor:pointer}
+.page{
+ display:none;min-height:100vh;padding:25px 18px;
+ position:relative;overflow:hidden;
+}
+.page.active{display:block}
+.frame{
+ max-width:480px;margin:25px auto;
+ min-height:82vh;background:#fff;
+ border:2px solid #8db7e4;border-radius:22px;
+ padding:24px 18px;position:relative;
+ box-shadow:0 5px 20px #b5cce0;
+}
+.flowers{color:#5795d0;font-size:27px;letter-spacing:5px}
+h1{text-align:center;color:#2868ad;font-size:38px}
+h2{text-align:center;color:#2868ad}
+.cover-title{
+ border:2px solid #8db7e4;border-radius:15px;
+ padding:12px;margin:55px auto 35px;
+ text-align:center;font-size:35px;font-style:italic;
+}
+.tiles{display:flex;justify-content:center;gap:30px;margin:25px 0}
+.tile{
+ width:115px;height:110px;background:#f0f7ff;
+ border:2px solid #70a5d8;border-radius:15px;
+ color:#2868ad;font-size:43px;
+}
+.tile:active{background:#dceeff}
+.hint{text-align:center;font-size:14px;color:#6286aa}
+.back{
+ border:0;background:#dcecff;color:#245b91;
+ padding:11px 18px;border-radius:12px;font-size:16px;
+}
+.month{display:flex;justify-content:space-between;align-items:center}
+.calendar{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ gap:6px;text-align:center;margin-top:20px;
+}
+.day,.date{
+ padding:10px 0;border-radius:9px;
+}
+.day{font-weight:bold;background:#e7f2ff}
+.date{background:#f4f8fd}
+.date.today{background:#4c8dcc;color:white}
+.date.selected{outline:2px solid #3678b9}
+.task{
+ display:flex;align-items:center;gap:5px;
+ margin:8px 0;
+}
+.number{
+ width:27px;flex-shrink:0;text-align:center;
+ border:1px solid #76a5d3;border-radius:7px;padding:5px 0;
+}
+.task input{
+ min-width:0;flex:1;width:50px;
+ border:1px solid #79a9d8;border-radius:12px;
+ padding:9px 7px;font-size:14px;color:#244d78;
+ background:#fafdff;
+}
+.task button{
+ width:34px;height:35px;border:1px solid #8eb5d9;
+ border-radius:9px;background:white;font-size:17px;
+}
+.task .yes{color:#258b53}
+.task .no{color:#d64c59}
+.task.done input{text-decoration:line-through;opacity:.6}
+.bottom{text-align:center;margin:22px}
+.flower-bottom{text-align:center;color:#5795d0;font-size:25px}
+</style>
+</head>
+<body>
+
+<!-- MUQOVA -->
+<section id="home" class="page active">
+ <div class="frame">
+  <div class="flowers">✿ ❀ ✿</div>
+  <div class="cover-title">my-diary ♥</div>
+  <div class="tiles">
+   <button class="tile" onclick="showPage('calendar')" aria-label="Kalendar">📅</button>
+   <button class="tile" onclick="showPage('tasks')" aria-label="Vazifalar">📝</button>
+  </div>
+  <p class="hint">Kalendar va vazifalar bo‘limini tanlang</p>
+  <div style="text-align:center;margin-top:90px" class="flowers">
+   ❀ 🌿 ✿ 🌿 ❀
+  </div>
+ </div>
+</section>
+
+<!-- KALENDAR -->
+<section id="calendar" class="page">
+ <div class="frame">
+  <button class="back" onclick="showPage('home')">← Orqaga</button>
+  <h1>♡ Kalendar ♡</h1>
+  <div class="month">
+   <button class="back" onclick="changeMonth(-1)">‹</button>
+   <h2 id="monthName"></h2>
+   <button class="back" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="calendar" id="calendarGrid"></div>
+  <p class="hint" id="chosenDate">Sanani tanlang</p>
+  <div class="flower-bottom">✿ ❀ ✿</div>
+ </div>
+</section>
+
+<!-- VAZIFALAR -->
+<section id="tasks" class="page">
+ <div class="frame">
+  <button class="back" onclick="showPage('home')">← Orqaga</button>
+  <h2>my-diary ♥</h2>
+  <div id="taskList"></div>
+  <div class="bottom">
+   <button class="back" onclick="addTask()">+ Yangi vazifa</button>
+  </div>
+  <div class="flower-bottom">🌸 ✿ 🌸</div>
+ </div>
+</section>
+
+<script>
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
+ if(id==='calendar') drawCalendar();
+}
+
+let tasks=Array.from({length:13},()=>({text:'',status:''}));
+function drawTasks(){
+ const list=document.getElementById('taskList');
+ list.innerHTML='';
+ tasks.forEach((task,i)=>{
+  const row=document.createElement('div');
+  row.className='task'+(task.status==='yes'?' done':'');
+  const number=document.createElement('span');
+  number.className='number';
+  number.textContent=i+1;
+  const input=document.createElement('input');
+  input.placeholder='Yoziladi...';
+  input.value=task.text;
+  input.oninput=()=>tasks[i].text=input.value;
+  const yes=document.createElement('button');
+  yes.className='yes';yes.textContent='✓';
+  yes.onclick=()=>{tasks[i].status=task.status==='yes'?'':'yes';drawTasks()};
+  const no=document.createElement('button');
+  no.className='no';no.textContent='×';
+  no.onclick=()=>{tasks[i].status=task.status==='no'?'':'no';drawTasks()};
+  row.append(number,input,yes,no);
+  list.appendChild(row);
+ });
+}
+function addTask(){
+ tasks.push({text:'',status:''});
+ drawTasks();
+}
+drawTasks();
+
+let shown=new Date();
+let selected='';
+const months=['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+function drawCalendar(){
+ const y=shown.getFullYear(),m=shown.getMonth();
+ document.getElementById('monthName').textContent=months[m]+' '+y;
+ const grid=document.getElementById('calendarGrid');
+ grid.innerHTML='';
+ ['Du','Se','Ch','Pa','Ju','Sh','Ya'].forEach(d=>{
+  let el=document.createElement('div');el.className='day';el.textContent=d;grid.appendChild(el);
+ });
+ let first=(new Date(y,m,1).getDay()+6)%7;
+ let count=new Date(y,m+1,0).getDate();
+ for(let i=0;i<first;i++)grid.appendChild(document.createElement('div'));
+ for(let d=1;d<=count;d++){
+  let el=document.createElement('button');
+  el.className='date';
+  if(d===new Date().getDate()&&m===new Date().getMonth()&&y===new Date().getFullYear())el.classList.add('today');
+  if(selected===y+'-'+m+'-'+d)el.classList.add('selected');
+  el.textContent=d;
+  el.onclick=()=>{
+   selected=y+'-'+m+'-'+d;
+   document.getElementById('chosenDate').textContent=d+' '+months[m]+' '+y;
+   drawCalendar();
+  };
+  grid.appendChild(el);
+ }
+}
+function changeMonth(n){
+ shown.setMonth(shown.getMonth()+n);
+ drawCalendar();
+}
+drawCalendar();
+</script>
+</body>
+</html>
